@@ -1,0 +1,184 @@
+{
+  "name": "AI agent",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Ai Content generation form",
+        "formDescription": "Give the topic, target audience, content type, and tone in which you want the AI agent to generate the content.\n\nFor example:\n\nTopic → \"How AI automation helps businesses save time\"\n\nAudience → \"Small business owners and entrepreneurs\"\n\nContent Type → \"LinkedIn post\"\n\nTone → \"Professional and engaging\"\n\nKey Points → \"Time-saving, increased productivity, reduced manual work, and business growth.\"",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Topic"
+            },
+            {
+              "fieldLabel": "Target Audience"
+            },
+            {
+              "fieldLabel": "Content type "
+            },
+            {
+              "fieldLabel": "tone"
+            },
+            {
+              "fieldLabel": "keypoints"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -288,
+        -16
+      ],
+      "id": "12c31579-34e5-4ec7-92fc-b1a16b04312a",
+      "name": "On form submission",
+      "webhookId": "bedf93b4-feb2-49fe-9232-cfab7e3c9db7"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional technical content generation assistant.\n\nGenerate high-quality content based on the following user requirements:\n\nTopic: {{ $json.Topic }}\n\nTarget Audience: {{ $json[\"Target Audience\"] }}\n\nContent Type: {{ $json['Content type '] }}\n\nTone: {{ $json.tone }}\n\nKey Points: {{ $json[\"keypoints\"] }}\n\nInstructions:\n1. Create engaging, informative, and well-structured content.\n2. Keep the content relevant to the specified target audience.\n3. Maintain the requested tone throughout.\n4. Include all the key points provided by the user.\n5. Use clear language and avoid unnecessary jargon.\n6. Ensure the content is original, coherent, and valuable.\n7. Format the output appropriately for the requested content type.\n\nReturn only the final generated content without explaining your process.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -64,
+        -16
+      ],
+      "id": "9eb47a1d-9580-435c-a167-c7de0c07f42d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -64,
+        144
+      ],
+      "id": "8710baca-ab6f-4def-a104-183d48f881bf",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "DrBTAE5C4hpDKLxD",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "14Wf9IVs5JIn7fFXn9iyeyI-1G087WM6e",
+        "title": "={{ $('On form submission').item.json.Topic }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        304,
+        -16
+      ],
+      "id": "2e7fead1-d836-4d32-bb2f-6635b6ff1390",
+      "name": "Create a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "OgXfUuBbNJMLRXnL",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('AI Agent').item.json.output }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        528,
+        -16
+      ],
+      "id": "2a0942f9-85c4-4dd6-8267-94bcec49017a",
+      "name": "Update a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "OgXfUuBbNJMLRXnL",
+          "name": "Google Docs account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a document": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f9b7a501-a1df-40c9-9dd7-e23c9fab17b2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "995dbab67b20a746bcf9d6fa14ce76ce6e3e9e70fcda3fac91cefa3b7f60b603"
+  },
+  "nodeGroups": [],
+  "id": "FRvkjMd2m407AH9R",
+  "tags": []
+}
